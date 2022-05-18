@@ -50,37 +50,37 @@ Xcode에서 앱을 빌드할 때, 스토리보드를 컴파일하는 과정을 �
 
 ## 뷰컨과 subview계층의 awakeFromNib() 결과가 서로 다른가?
 
-### awakeFromNib()란?
+## 1. awakeFromNib()란?
 
-Nib file을 소스로 생성되는 객체는 초기화가 완료되면 이 메서드를 호출하게 된다.
+   Nib file을 소스로 생성되는 객체는 초기화가 완료되면 이 메서드를 호출하게 된다.
 
-즉, 원래 awakeFromNib() 메서드가 호출된 시점에는 자신이 가진 IBOutlet들이 모두 초기화된 후 연결되어 접근이 가능한 상태여야 한다.
+   즉, 원래 awakeFromNib() 메서드가 호출된 시점에는 자신이 가진 IBOutlet들이 모두 초기화된 후 연결되어 접근이 가능한 상태여야 한다.
 
-### 뷰컨의 awakeFromNib() 시점에는 IBOutlet에 접근불가한가?
+## 2. 뷰컨의 awakeFromNib() 시점에는 IBOutlet에 접근불가한가?
 
-스토리보드에서 뷰컨 내에 구성한 view들은 awakeFromNib()가 호출된 시점에 subview까지 전부 정상적으로 초기화되어 자신의 outlet/action에 접근이 가능하다.
+   스토리보드에서 뷰컨 내에 구성한 view들은 awakeFromNib()가 호출된 시점에 subview까지 전부 정상적으로 초기화되어 자신의 outlet/action에 접근이 가능하다.
 
-하지만, 뷰컨의 awakeFromNib() 시점에는 outlet/action에 접근이 불가합니다.
+   하지만, 뷰컨의 awakeFromNib() 시점에는 outlet/action에 접근이 불가합니다.
 
-이는 위에서 설명한 awakeFromNib()의 정의에 어긋난다. 왜 이런 걸까?
+   이는 위에서 설명한 awakeFromNib()의 정의에 어긋난다. 왜 이런 걸까?
 
-### 뷰컨과 Subview 계층의 Nib 파일이 분리되어 있고 사용시점이 다르다.
+## 3. 뷰컨과 Subview 계층의 Nib 파일이 분리되어 있고 사용시점이 다르다.
 
-App이 스토리보드로부터 scene을 로드할 때, 뷰컨같은 top-level object Nib를 로딩한다.
+   App이 스토리보드로부터 scene을 로드할 때, 뷰컨같은 top-level object Nib를 로딩한다.
 
-이 때, Nib 로더는 top-level object Nib만 로딩하고 그에 속한 subview 계층 Nib는 로딩하지 않은 채 awakeFromNib() 메시지를 전달하게 된다.
+   이 때, Nib 로더는 top-level object Nib만 로딩하고 그에 속한 subview 계층 Nib는 로딩하지 않은 채 awakeFromNib() 메시지를 전달하게 된다.
 
-그래서 뷰컨의 awakeFromNib() 시점에는 outlet/action같은 subview 계층들이 초기화되지 않은 상태인 것이다.
+   그래서 뷰컨의 awakeFromNib() 시점에는 outlet/action같은 subview 계층들이 초기화되지 않은 상태인 것이다.
 
-subview 계층의 Nib 파일은 이후에 뷰컨이 loadView() 메서드를 통해 view 프로퍼티에 대한 요청이 올때서야 비로소 로드된다.
+   subview 계층의 Nib 파일은 이후에 뷰컨이 loadView() 메서드를 통해 view 프로퍼티에 대한 요청이 올때서야 비로소 로드된다.
 
-이 과정에서 instantiateWithOwner() 메서드를 통해 subview를 Nib으로부터 unarchiving하고,
+   이 과정에서 instantiateWithOwner() 메서드를 통해 subview를 Nib으로부터 unarchiving하고,
 
-subview 계층 object들을 owner인 뷰컨의 outlet/action에 연결하게 된다.
+   subview 계층 object들을 owner인 뷰컨의 outlet/action에 연결하게 된다.
 
-Nib 로더가 subview 계층 Nib 로딩을 끝내면, awakeFromNib() 메시지를 subview 계층 object들에게 전달하게 된다.
+   Nib 로더가 subview 계층 Nib 로딩을 끝내면, awakeFromNib() 메시지를 subview 계층 object들에게 전달하게 된다.
 
-instantiateWithOwner()가 종료되면 뷰컨에게 viewDidLoad()에 대한 메시지가 전달된다.
+   instantiateWithOwner()가 종료되면 뷰컨에게 viewDidLoad()에 대한 메시지가 전달된다.
 
 ### 참고자료 
 
