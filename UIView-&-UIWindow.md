@@ -1,4 +1,4 @@
-# View & Window
+# UIView & UIWindow
 
 ![스크린샷 2022-05-18 오전 11 26 47](https://user-images.githubusercontent.com/46097621/168944583-e0f3c12c-e242-4b9a-ad19-4421bc996b98.png)
 
